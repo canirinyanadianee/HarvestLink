@@ -1,0 +1,10 @@
+.git
+.gitignore
+README.md
+report
+evidence
+deploy
+scripts
+test
+*.pdf
+*.zip
