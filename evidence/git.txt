@@ -1,32 +1,21 @@
-$ git log --oneline --graph --all
+canirinyana@Diane:~/harvestlink-devops$ git log --oneline --graph --all
+*   aaf3d14 Merge final verification update
+|\
+| * 1651eec docs: record cleanup and final validation
+|/
+*   1bada79 Merge report and evidence feature
+|\
+| * 02f829e docs: add evidence-led DevOps report
+|/
 *   9df978e Merge Kubernetes deployment feature
 |\  
 | * 225eb14 feat: add hardened Kubernetes deployment
 |/  
-* 9a3561d feat: add HarvestLink API and local runtime
 
-$ git branch -vv
+canirinyana@Diane:~/harvestlink-devops$ git branch -vv
+  feature/final-verification       1651eec docs: record cleanup and final validation
   feature/kubernetes-orchestration 225eb14 feat: add hardened Kubernetes deployment
-* main                             9df978e Merge Kubernetes deployment feature
+  feature/report-and-evidence      02f829e docs: add evidence-led DevOps report
+* main                             aaf3d14 Merge final verification update
 
-$ git remote -v
-
-$ git ls-files
-.dockerignore
-Dockerfile
-README.md
-compose.yaml
-deploy/kind/cluster.yaml
-deploy/kubernetes/configmap.yaml
-deploy/kubernetes/deployment.yaml
-deploy/kubernetes/kustomization.yaml
-deploy/kubernetes/service.yaml
-docs/design.md
-scripts/deploy-kubernetes.sh
-scripts/install-user-service.sh
-scripts/network-check.sh
-scripts/perf-smoke.sh
-scripts/remove-user-service.sh
-scripts/smoke-test.sh
-src/server.js
-test/server.test.js
+canirinyana@Diane:~/harvestlink-devops$ git remote -v

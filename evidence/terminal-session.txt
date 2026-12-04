@@ -1,0 +1,46 @@
+PTY output excerpt (control sequences and live spinner redraws removed):
+
+canirinyana@Diane:~$ whoami
+
+canirinyana
+canirinyana@Diane:~$ hostname
+
+Diane
+canirinyana@Diane:~$ id
+
+uid=1000(canirinyana) gid=1000(canirinyana) groups=1000(canirinyana),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),1001(docker)
+canirinyana@Diane:~$ cd ~/harvestlink-devops
+
+canirinyana@Diane:~/harvestlink-devops$ pwd
+
+/home/canirinyana/harvestlink-devops
+canirinyana@Diane:~/harvestlink-devops$ node --test
+
+✔ health and readiness endpoints report success (134.086122ms)
+✔ summary exposes only synthetic aggregate capacity (12.825497ms)
+✔ unsupported methods and paths are explicit (10.607215ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 429.843317
+canirinyana@Diane:~/harvestlink-devops$ docker compose up -d
+
+[+] up 1/2
+ ✔ Network harvestlink-net Created                                          0.0s
+
+[+] up 2/2
+
+ ✔ Container harvestlink   Started                                          0.8s
+canirinyana@Diane:~/harvestlink-devops$ docker inspect --format 'status={{.State.Status}} health={{.State.Health.Status}} user={{.Config.User}}' harvestlink
+
+status=running health=starting user=10001:10001
+canirinyana@Diane:~/harvestlink-devops$ ./scripts/smoke-test.sh
+
+Running smoke tests against http://127.0.0.1:8080
+{"status":"healthy","service":"HarvestLink"}
+{"status":"ready"}
+{"cooperative":"Northbank Urban Growers","availableCapacityKg":800,"unit":"kg","dataClass":"synthetic-demo"}

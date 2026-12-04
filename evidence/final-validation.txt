@@ -1,23 +1,23 @@
 $ node --test
-✔ health and readiness endpoints report success (64.608697ms)
-✔ summary exposes only synthetic aggregate capacity (9.414941ms)
-✔ unsupported methods and paths are explicit (5.564642ms)
-ℹ tests 3
-ℹ suites 0
-ℹ pass 3
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 224.738369
+tests 3
+pass 3
+fail 0
+
+$ docker compose config --quiet
+compose config OK
 
 $ kubectl kustomize deploy/kubernetes
-render OK
+kustomize render OK
 
-$ docker compose config
-config OK
+$ PDF content verification
+registration number 26RP01810: present
+requested prompt canirinyana@Diane:~$: present
+required report section markers: present
+unresolved NOT PROVIDED placeholder: none
 
-$ artifact size limits
-report/RegistrationNumber_CAT1.pdf 28143 bytes
-report/HarvestLink_Supporting_Files.zip 28943 bytes
-both files are below 20 MiB
+The final PDF and source archive were checked against the 20 MiB limit.
+report/26RP01810_CAT1.pdf 30756 bytes
+report/26RP01810_CAT1_Supporting_Files.zip 30231 bytes
+The source archive contains code, manifests, scripts, report source, and text evidence.
+No genuine desktop terminal screenshot is included; the PTY transcript is text evidence.
+No assessor-accessible GitHub project URL or published Docker image is available.

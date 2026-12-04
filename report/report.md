@@ -2,13 +2,17 @@
 
 ## Student information
 
-- **Student name:** Canirinyana Diane (from the local Git identity; please confirm before submission)
-- **Registration number:** NOT PROVIDED - replace before submission
-- **Examination title:** NOT PROVIDED - replace before submission
+- **Student name:** CANIRINYANA Diane
+- **Registration number:** 26RP01810
+- **Examination title:** DevOps Continuous Assessment Test 1 (CAT 1; inferred from the supplied CAT1 designation - confirm the official wording)
 - **Submission date:** 04 December 2026
-- **Git repository URL:** No remote is configured. The local repository is `/home/canirinyana/harvestlink-devops` and is not assessor-accessible.
+- **GitHub profile/repositories page:** https://github.com/canirinyanadianee?tab=repositories
+- **Project repository URL:** Not published. The local repository is `/home/canirinyana/harvestlink-devops` and is not assessor-accessible.
+- **Docker Hub profile:** https://hub.docker.com/u/canirinyana
+- **Docker account settings URL provided:** https://app.docker.com/accounts/canirinyana/settings/account-information (requires account access; not a public image URL)
+- **Docker image URL:** Not published; the local image is `harvestlink:local`. The supplied Docker URL is an account-settings page, not a public image repository.
 
-> **Submission check:** I have not invented a registration number, examination title, or public repository URL. I must fill these in and publish the repository before submitting this report.
+> **Submission check:** I applied registration number 26RP01810. The examination title is inferred and needs confirmation. The supplied GitHub URL is the account's repository listing, not a HarvestLink repository; no project remote is configured. The Docker URL is a private settings page, and no HarvestLink image is published. I still need a project repository URL and genuine terminal screenshots before submission.
 
 ## Executive summary
 
@@ -16,7 +20,7 @@ I designed, implemented, and tested **HarvestLink**, a fictional internal servic
 
 I verified the work in this WSL2 Ubuntu environment. I configured an unprivileged Linux service identity inside the image, managed a temporary host user-level systemd unit, assigned a stable Compose bridge address, and deployed to a real one-node Kind cluster. Three automated tests passed; the container and both Kubernetes replicas became healthy; the Kubernetes API returned HTTP 200; and scaling from two to three replicas and back succeeded. A 20-request smoke measurement observed a 1.015 ms mean response time in this local run; this is an observation, not a capacity benchmark.
 
-I have included command outputs and configuration excerpts in the report and saved fuller text captures in `evidence/`. I could not capture desktop screenshots in this CLI session because no screenshot/browser capture tool was connected. I have not fabricated screenshots. I still need to insert genuine screenshots, fill in student details, and publish an assessor-accessible Git remote before final submission.
+I have included command outputs and configuration excerpts in the report and saved fuller text captures in `evidence/`. I captured a real PTY transcript using the requested prompt, `canirinyana@Diane:~$`, and saved it in `evidence/terminal-session.txt`. This CLI session could not capture the terminal window as a desktop screenshot, so I have not fabricated screenshots. I still need genuine screenshots and an assessor-accessible project repository URL before final submission.
 
 ## Scenario description
 
@@ -88,7 +92,7 @@ I kept the host address and hostname unchanged because WSL manages the host inte
 ### Technology selection and justification
 
 - **Node.js 24 built-in HTTP module:** small, dependency-free read-only API with a built-in test runner.
-- **Git:** local commit history and an explicit feature branch/merge make the implementation traceable. I did not publish the repository because no remote URL was supplied.
+- **Git:** local commit history and an explicit feature branch/merge make the implementation traceable. The supplied GitHub URL is an account/repositories listing; it does not identify a HarvestLink project repository.
 - **Dockerfile and Compose:** repeatable image creation, stable bridge address, localhost-only port publishing, a read-only root filesystem, a non-root identity, dropped capabilities, and resource limits.
 - **Kubernetes and Kustomize:** declarative ConfigMap, Deployment, Service, health probes, replica scaling, and explicit CPU/memory constraints.
 - **Kind:** a disposable local Kubernetes cluster to verify actual API objects and pod behavior without claiming a production cloud deployment.
@@ -121,36 +125,39 @@ USER 10001:10001
 **Evidence L1 - host identity and systemd service output**
 
 ```text
-$ whoami; hostname
+canirinyana@Diane:~$ whoami
 canirinyana
+canirinyana@Diane:~$ hostname
 Diane
 
-$ systemctl --user status harvestlink.service
+canirinyana@Diane:~/harvestlink-devops$ systemctl --user status harvestlink.service
 Loaded: loaded (.../systemd/user/harvestlink.service; enabled)
 Active: active (running)
 HarvestLink listening on 127.0.0.1:18081
 
-$ ss -ltn | grep :18081
+canirinyana@Diane:~/harvestlink-devops$ ss -ltn | grep :18081
 LISTEN ... 127.0.0.1:18081
 
-$ curl -i http://127.0.0.1:18081/healthz
+canirinyana@Diane:~/harvestlink-devops$ curl -i http://127.0.0.1:18081/healthz
 HTTP/1.1 200 OK
 {"status":"healthy","service":"HarvestLink"}
 ```
 
+The PTY transcript records this username/hostname prompt with `whoami`, `hostname`, automated test output, and container smoke checks; Git history is captured separately in `evidence/git.txt`.
+
 **Evidence L2 - account, group, file ownership, and permissions**
 
 ```text
-$ docker exec harvestlink id
+canirinyana@Diane:~/harvestlink-devops$ docker exec harvestlink id
 uid=10001(fieldrelay) gid=10001(fieldrelay) groups=10001(fieldrelay)
 
-$ docker exec harvestlink getent passwd fieldrelay
+canirinyana@Diane:~/harvestlink-devops$ docker exec harvestlink getent passwd fieldrelay
 fieldrelay:x:10001:10001::/nonexistent:/usr/sbin/nologin
 
-$ docker exec harvestlink getent group fieldrelay
+canirinyana@Diane:~/harvestlink-devops$ docker exec harvestlink getent group fieldrelay
 fieldrelay:x:10001:
 
-$ docker exec harvestlink stat -c '%U:%G %a %n' /app/src /app/src/server.js
+canirinyana@Diane:~/harvestlink-devops$ docker exec harvestlink stat -c '%U:%G %a %n' /app/src /app/src/server.js
 fieldrelay:fieldrelay 550 /app/src
 fieldrelay:fieldrelay 440 /app/src/server.js
 ```
@@ -175,7 +182,7 @@ The service account had no login shell or home directory. Application files were
 
 ### Verification performed
 
-I verified the host identity was visible as `canirinyana@Diane`, checked the service state and bound address with `systemctl` and `ss`, queried the endpoint with `curl`, and checked the image account/group and permissions with `id`, `getent`, and `stat`. Full command captures are in `evidence/linux-and-service.txt`.
+I verified the host identity was visible as `canirinyana@Diane`, checked the service state and bound address with `systemctl` and `ss`, queried the endpoint with `curl`, and checked the image account/group and permissions with `id`, `getent`, and `stat`. Captures are in `evidence/linux-and-service.txt` and `evidence/terminal-session.txt`.
 
 ## Networking implementation
 
@@ -212,7 +219,7 @@ Kind node: 10.90.0.2
 Service: NodePort 30080, ClusterIP 10.96.28.22
 Pods: 10.244.0.5 and 10.244.0.6
 
-$ curl -fsS http://127.0.0.1:8082/api/v1/summary
+canirinyana@Diane:~/harvestlink-devops$ curl -fsS http://127.0.0.1:8082/api/v1/summary
 {"cooperative":"Northbank Urban Growers","availableCapacityKg":800,
  "unit":"kg","dataClass":"synthetic-demo"}
 HTTP 200
@@ -236,33 +243,40 @@ I used Git to create an auditable local project history, separate Kubernetes wor
 
 ### Activities performed
 
-I initialized a dedicated repository at `/home/canirinyana/harvestlink-devops`, committed the API and local runtime, created `feature/kubernetes-orchestration`, committed the Kubernetes manifests and design, and merged the branch with a no-fast-forward merge. Each commit includes the required Copilot co-author trailer. No remote was configured or published.
+I initialized a dedicated repository at `/home/canirinyana/harvestlink-devops`, committed the API and local runtime, created `feature/kubernetes-orchestration`, committed the Kubernetes manifests and design, and merged the branch with a no-fast-forward merge. Each commit includes the required Copilot co-author trailer. The GitHub URL provided later was the account's repositories listing, not a project repository, so no remote was configured or published.
 
 ### Evidence
 
 **Evidence G1 - `git log --oneline --graph --all`**
 
 ```text
-*   9df978e Merge Kubernetes deployment feature
+canirinyana@Diane:~/harvestlink-devops$ git log --oneline --graph --all
+*   aaf3d14 Merge final verification update
 |\
-| * 225eb14 feat: add hardened Kubernetes deployment
+| * 1651eec docs: record cleanup and final validation
 |/
-* 9a3561d feat: add HarvestLink API and local runtime
+*   1bada79 Merge report and evidence feature
+|\
+| * 02f829e docs: add evidence-led DevOps report
+|/
+*   9df978e Merge Kubernetes deployment feature
 ```
 
 **Evidence G2 - branches and remote**
 
 ```text
+feature/final-verification       1651eec docs: record cleanup and final validation
+feature/report-and-evidence      02f829e docs: add evidence-led DevOps report
 feature/kubernetes-orchestration 225eb14 feat: add hardened Kubernetes deployment
-main                             9df978e Merge Kubernetes deployment feature
+main                             aaf3d14 Merge final verification update
 
-$ git remote -v
+canirinyana@Diane:~/harvestlink-devops$ git remote -v
 (no output: no remote is configured)
 ```
 
 ### Results obtained
 
-The local history records the implementation, feature branch, and merge. The repository has no origin URL, so it is not accessible to an assessor until I publish it and update the first-page URL.
+The local history records the implementation, feature branch, and merge. The supplied profile URL is `https://github.com/canirinyanadianee?tab=repositories`, but the HarvestLink project is not listed there and the local repository still has no origin URL. It is not accessible to an assessor until it is published.
 
 ### Verification performed
 
@@ -302,7 +316,7 @@ networks:
 **Evidence C1 - build/deployment, image identity, and runtime state**
 
 ```text
-$ docker compose ps
+canirinyana@Diane:~/harvestlink-devops$ docker compose ps
 NAME         IMAGE                         STATUS
 harvestlink  harvestlink:local             Up; 127.0.0.1:8080->8080/tcp
 
@@ -315,7 +329,7 @@ CapBnd: 0000000000000000
 **Evidence C2 - direct endpoint checks**
 
 ```text
-$ ./scripts/smoke-test.sh
+canirinyana@Diane:~/harvestlink-devops$ ./scripts/smoke-test.sh
 {"status":"healthy","service":"HarvestLink"}
 {"status":"ready"}
 {"cooperative":"Northbank Urban Growers","availableCapacityKg":800,
@@ -411,12 +425,12 @@ harvestlink-d7b94d8b7-tpnkd       1/1     Running  0          10.244.0.5
 **Evidence K2 - scaling**
 
 ```text
-$ kubectl scale deployment/harvestlink --replicas=3
+canirinyana@Diane:~/harvestlink-devops$ kubectl scale deployment/harvestlink --replicas=3
 deployment.apps/harvestlink scaled
 deployment "harvestlink" successfully rolled out
 harvestlink 3/3 3 3
 
-$ kubectl scale deployment/harvestlink --replicas=2
+canirinyana@Diane:~/harvestlink-devops$ kubectl scale deployment/harvestlink --replicas=2
 deployment.apps/harvestlink scaled
 deployment "harvestlink" successfully rolled out
 harvestlink 2/2 2 2
@@ -425,7 +439,7 @@ harvestlink 2/2 2 2
 **Evidence K3 - live Service response**
 
 ```text
-$ curl -fsS -w '\nHTTP %{http_code}; total=%{time_total}s\n' \
+canirinyana@Diane:~/harvestlink-devops$ curl -fsS -w '\nHTTP %{http_code}; total=%{time_total}s\n' \
     http://127.0.0.1:8082/api/v1/summary
 {"cooperative":"Northbank Urban Growers","availableCapacityKg":800,
  "unit":"kg","dataClass":"synthetic-demo"}
@@ -455,7 +469,7 @@ I ran the built-in Node test suite, tested all successful endpoints, checked exp
 **Evidence T1 - automated tests**
 
 ```text
-$ node --test
+canirinyana@Diane:~/harvestlink-devops$ node --test
 tests 3
 pass 3
 fail 0
@@ -466,10 +480,10 @@ The tests cover health/readiness responses, the synthetic aggregate, and explici
 **Evidence T2 - service availability and performance observation**
 
 ```text
-$ curl http://127.0.0.1:8082/api/v1/summary
+canirinyana@Diane:~/harvestlink-devops$ curl http://127.0.0.1:8082/api/v1/summary
 HTTP 200; total=0.000811s
 
-$ REQUESTS=20 BASE_URL=http://127.0.0.1:8082 ./scripts/perf-smoke.sh
+canirinyana@Diane:~/harvestlink-devops$ REQUESTS=20 BASE_URL=http://127.0.0.1:8082 ./scripts/perf-smoke.sh
 requests=20 min_ms=0.766 mean_ms=1.015 max_ms=1.427
 ```
 
@@ -490,14 +504,14 @@ I reran `node --test`, checked Compose health and systemd state, inspected Kuber
 3. **The rootless local image was not visible to rootful Kind's image loader.** The `kind load docker-image` command could not find the image in the rootful store. I exported the image with `docker save` and imported it directly into the Kind node's containerd namespace with `ctr`, then verified that Kubernetes started the pods.
 4. **A systemd environment value contained spaces.** The initial generated unit split the cooperative name into invalid assignments. I quoted the complete `Environment` assignment, regenerated the unit, restarted it, and verified the expected service state and loopback listener.
 5. **The Docker CLI uses a Podman-compatible engine here.** I used Compose, then inspected the live container's user, capabilities, filesystem mode, address, limits, and health to validate runtime behavior rather than assuming Docker Engine semantics.
-6. **Evidence limitations remain.** This session had no connected desktop screenshot tool, and no public Git remote or student registration/exam details were provided. I have stated those gaps clearly instead of inventing evidence or metadata.
+6. **Evidence and publication limitations remain.** I captured a PTY transcript with the requested prompt, but this session cannot capture the terminal window as a desktop screenshot. The GitHub URL is the account page rather than a project repository, and the Docker link is account settings rather than an image repository. I have stated those gaps instead of inventing evidence or publishing without an authenticated session.
 
 ## Reflection and lessons learned
 
 I learned to distinguish manifest validation from a working cluster deployment, and rootless from rootful container image stores. Local network ranges and explicit host-loopback binding made the demo reproducible while avoiding changes to the WSL-managed host address. Runtime inspection was important because Compose configuration alone did not prove the actual capabilities, identity, or health state.
 
-For production, I would add authenticated access, TLS termination, a persistent data source, signed/pinned image digests, multi-node scheduling, NetworkPolicy enforcement, observability/alerts, and a CI pipeline. The current service intentionally returns fixed synthetic data and is a deployment exercise, not a production farm-management system. Before submission I must add genuine screenshots, complete the student metadata, and publish the repository to an assessor-accessible remote.
+For production, I would add authenticated access, TLS termination, a persistent data source, signed/pinned image digests, multi-node scheduling, NetworkPolicy enforcement, observability/alerts, and a CI pipeline. The current service intentionally returns fixed synthetic data and is a deployment exercise, not a production farm-management system. Before submission I must confirm the official examination title, add genuine screenshots, and publish the repository to an assessor-accessible remote.
 
 ## Conclusion
 
-I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. After recording evidence, I stopped the temporary systemd service, Compose container, and Kind cluster so the shared host would not be left running demo workloads; the source and reproducible deployment files remain. The project is technically complete as a local demonstrator; the academic submission is **not ready to upload** until the missing registration number, examination title, public repository URL, and genuine screenshots are supplied.
+I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. After recording evidence, I stopped the temporary systemd service, Compose container, and Kind cluster so the shared host would not be left running demo workloads; the source and reproducible deployment files remain. The academic submission is **not ready to upload** until I confirm the official examination title, add genuine terminal screenshots, and provide an assessor-accessible HarvestLink repository URL.

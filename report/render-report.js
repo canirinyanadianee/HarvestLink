@@ -5,7 +5,7 @@ const path = require('node:path');
 const PDFDocument = require('pdfkit');
 
 const sourcePath = path.join(__dirname, 'report.md');
-const outputPath = path.join(__dirname, 'RegistrationNumber_CAT1.pdf');
+const outputPath = path.join(__dirname, '26RP01810_CAT1.pdf');
 const markdown = fs.readFileSync(sourcePath, 'utf8');
 const outputStream = fs.createWriteStream(outputPath);
 const doc = new PDFDocument({
@@ -13,7 +13,7 @@ const doc = new PDFDocument({
   margins: { top: 54, bottom: 54, left: 52, right: 52 },
   info: {
     Title: 'HarvestLink DevOps Project Report',
-    Author: 'Canirinyana Diane',
+    Author: 'CANIRINYANA Diane',
     Subject: 'DevOps implementation and validation',
   },
 });
