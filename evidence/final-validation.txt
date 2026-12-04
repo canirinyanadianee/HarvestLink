@@ -9,20 +9,23 @@ compose config OK
 $ kubectl kustomize deploy/kubernetes
 kustomize render OK
 
+$ git ls-remote --heads origin
+(no output: no remote branches)
+
 $ PDF content verification
 registration number 26RP01810: present
 examination title DevOps Continuous Assessment Test 1 (CAT 1): present
 requested prompt canirinyana@Diane:~$: present
-numbered screenshot captions: 2 present
-embedded screenshot image objects: 4 (two supplied PNGs with transparency masks)
+numbered screenshot captions: 3 present
+embedded screenshot image objects: 6 (three supplied PNGs with transparency masks)
 report pages: 11
 unresolved NOT PROVIDED placeholder: none
 
-The source archive integrity check passed and includes both screenshots.
-report/26RP01810_CAT1.pdf 139219 bytes
-report/26RP01810_CAT1_Supporting_Files.zip 182187 bytes
+The source archive integrity check passed and includes all three screenshots.
+report/26RP01810_CAT1.pdf 308426 bytes
+report/26RP01810_CAT1_Supporting_Files.zip 417783 bytes
 Both deliverables are below the 20 MiB limit.
 
 Screenshot 1 shows the terminal prompt and whoami output; the full PTY transcript is also included.
-Screenshot 2 shows the supplied GitHub profile page, not a HarvestLink project repository.
-No assessor-accessible HarvestLink GitHub repository URL is available yet.
+Screenshot 2 shows the supplied GitHub profile page. Screenshot 3 shows the new public HarvestLink repository before files were uploaded.
+The project URL exists, but the public repository remains empty; push failed with an invalid-credential error.

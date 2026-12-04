@@ -1,4 +1,7 @@
 canirinyana@Diane:~/harvestlink-devops$ git log --oneline --graph --all
+* e0614f2 docs: embed supplied terminal evidence screenshots
+* 8eab60f docs: confirm CAT1 title in final report
+* 8a1532e docs: finalize 26RP01810 CAT1 submission
 *   aaf3d14 Merge final verification update
 |\
 | * 1651eec docs: record cleanup and final validation
@@ -8,14 +11,24 @@ canirinyana@Diane:~/harvestlink-devops$ git log --oneline --graph --all
 | * 02f829e docs: add evidence-led DevOps report
 |/
 *   9df978e Merge Kubernetes deployment feature
-|\  
+|\
 | * 225eb14 feat: add hardened Kubernetes deployment
-|/  
+|/
+* 9a3561d feat: add HarvestLink API and local runtime
 
 canirinyana@Diane:~/harvestlink-devops$ git branch -vv
   feature/final-verification       1651eec docs: record cleanup and final validation
   feature/kubernetes-orchestration 225eb14 feat: add hardened Kubernetes deployment
   feature/report-and-evidence      02f829e docs: add evidence-led DevOps report
-* main                             aaf3d14 Merge final verification update
+* main                             e0614f2 docs: embed supplied terminal evidence screenshots
 
 canirinyana@Diane:~/harvestlink-devops$ git remote -v
+origin	https://github.com/canirinyanadianee/HarvestLink.git (fetch)
+origin	https://github.com/canirinyanadianee/HarvestLink.git (push)
+
+canirinyana@Diane:~/harvestlink-devops$ git ls-remote --heads origin
+(no output: remote has no branch refs)
+
+canirinyana@Diane:~/harvestlink-devops$ git push -u origin main
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for https://github.com/canirinyanadianee/HarvestLink.git/

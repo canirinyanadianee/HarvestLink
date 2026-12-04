@@ -7,12 +7,12 @@
 - **Examination title:** DevOps Continuous Assessment Test 1 (CAT 1)
 - **Submission date:** 04 December 2026
 - **GitHub profile/repositories page:** https://github.com/canirinyanadianee?tab=repositories
-- **Project repository URL:** Not published. The local repository is `/home/canirinyana/harvestlink-devops` and is not assessor-accessible.
+- **Project repository URL:** https://github.com/canirinyanadianee/HarvestLink (public repository created; the project source had not appeared in it at my final verification)
 - **Docker Hub profile:** https://hub.docker.com/u/canirinyana
 - **Docker account settings URL provided:** https://app.docker.com/accounts/canirinyana/settings/account-information (requires account access; not a public image URL)
 - **Docker image URL:** Not published; the local image is `harvestlink:local`. The supplied Docker URL is an account-settings page, not a public image repository.
 
-> **Submission check:** I applied registration number 26RP01810 and confirmed the examination title as DevOps Continuous Assessment Test 1 (CAT 1). I included the supplied terminal and GitHub profile screenshots as numbered evidence. The GitHub URL is the account's repository listing, not a HarvestLink repository; no project remote is configured. The Docker URL is a private settings page, and no HarvestLink image is published. I still need an assessor-accessible project repository URL before submission.
+> **Submission check:** I applied registration number 26RP01810 and confirmed the examination title as DevOps Continuous Assessment Test 1 (CAT 1). I included the supplied terminal, GitHub profile, and public HarvestLink repository screenshots as numbered evidence. The project repository URL is available, but GitHub still reported it empty and no remote branch was visible when I checked; my push was rejected because the available GitHub credential was invalid. I still need to publish the project commits before submission. The supplied Docker URL is a private settings page, and no HarvestLink image is published.
 
 ## Executive summary
 
@@ -20,7 +20,7 @@ I designed, implemented, and tested **HarvestLink**, a fictional internal servic
 
 I verified the work in this WSL2 Ubuntu environment. I configured an unprivileged Linux service identity inside the image, managed a temporary host user-level systemd unit, assigned a stable Compose bridge address, and deployed to a real one-node Kind cluster. Three automated tests passed; the container and both Kubernetes replicas became healthy; the Kubernetes API returned HTTP 200; and scaling from two to three replicas and back succeeded. A 20-request smoke measurement observed a 1.015 ms mean response time in this local run; this is an observation, not a capacity benchmark.
 
-I have included command outputs and configuration excerpts in the report and saved fuller text captures in `evidence/`. The supplied terminal screenshot shows the requested `canirinyana@Diane:~$` prompt, the `whoami` command, and its output; I include it with my actual PTY transcript in the Linux evidence. I also include the supplied GitHub profile screenshot to document the account page provided, while noting that it is not a HarvestLink project repository. The assessor-accessible project repository URL is still outstanding.
+I have included command outputs and configuration excerpts in the report and saved fuller text captures in `evidence/`. The supplied terminal screenshot shows the requested `canirinyana@Diane:~$` prompt, the `whoami` command, and its output; I include it with my actual PTY transcript in the Linux evidence. I also include screenshots of the supplied GitHub profile and the new public HarvestLink repository. Although the project URL now exists and is public, GitHub showed an empty repository when I checked, so the commits still need to be pushed.
 
 ## Scenario description
 
@@ -245,7 +245,7 @@ I used Git to create an auditable local project history, separate Kubernetes wor
 
 ### Activities performed
 
-I initialized a dedicated repository at `/home/canirinyana/harvestlink-devops`, committed the API and local runtime, created `feature/kubernetes-orchestration`, committed the Kubernetes manifests and design, and merged the branch with a no-fast-forward merge. Each commit includes the required Copilot co-author trailer. The GitHub URL provided later was the account's repositories listing, not a project repository, so no remote was configured or published.
+I initialized a dedicated repository at `/home/canirinyana/harvestlink-devops`, committed the API and local runtime, created `feature/kubernetes-orchestration`, committed the Kubernetes manifests and design, and merged the branch with a no-fast-forward merge. Each commit includes the required Copilot co-author trailer. I added the new public GitHub repository as `origin` and attempted to push `main`, but GitHub rejected the available credential. The repository exists, but it remained empty at verification.
 
 ### Evidence
 
@@ -253,6 +253,9 @@ I initialized a dedicated repository at `/home/canirinyana/harvestlink-devops`, 
 
 ```text
 canirinyana@Diane:~/harvestlink-devops$ git log --oneline --graph --all
+* e0614f2 docs: embed supplied terminal evidence screenshots
+* 8eab60f docs: confirm CAT1 title in final report
+* 8a1532e docs: finalize 26RP01810 CAT1 submission
 *   aaf3d14 Merge final verification update
 |\
 | * 1651eec docs: record cleanup and final validation
@@ -270,21 +273,28 @@ canirinyana@Diane:~/harvestlink-devops$ git log --oneline --graph --all
 feature/final-verification       1651eec docs: record cleanup and final validation
 feature/report-and-evidence      02f829e docs: add evidence-led DevOps report
 feature/kubernetes-orchestration 225eb14 feat: add hardened Kubernetes deployment
-main                             aaf3d14 Merge final verification update
+main                             e0614f2 docs: embed supplied terminal evidence screenshots
 
 canirinyana@Diane:~/harvestlink-devops$ git remote -v
-(no output: no remote is configured)
+origin  https://github.com/canirinyanadianee/HarvestLink.git (fetch)
+origin  https://github.com/canirinyanadianee/HarvestLink.git (push)
+
+canirinyana@Diane:~/harvestlink-devops$ git push -u origin main
+remote: Invalid username or token. Password authentication is not supported for Git operations.
+fatal: Authentication failed for 'https://github.com/canirinyanaadianee/HarvestLink.git/'
 ```
 
 ![Screenshot 2. User-supplied GitHub profile and repositories page. It confirms the supplied account URL but shows no HarvestLink project repository.](../evidence/screenshots/02-github-profile.png)
 
+![Screenshot 3. User-supplied GitHub page for the public HarvestLink repository, showing its URL and empty-repository Quick setup panel.](../evidence/screenshots/03-github-empty-repository.png)
+
 ### Results obtained
 
-The local history records the implementation, feature branch, and merge. Screenshot 2 shows the supplied profile URL, `https://github.com/canirinyanadianee?tab=repositories`, but the HarvestLink project is not listed there and the local repository still has no origin URL. It is not accessible to an assessor until it is published.
+The local history records the implementation, feature branch, and merge. Screenshot 3 confirms that `https://github.com/canirinyanadianee/HarvestLink` exists and is public. At my final verification, `git ls-remote --heads origin` returned no branch references and the GitHub API reported that the repository was empty. The upload is therefore incomplete even though the public project URL is now available.
 
 ### Verification performed
 
-I inspected the complete branch graph with `git log --oneline --graph --all`, listed branches with `git branch -vv`, and checked remotes with `git remote -v`. The captured output is in `evidence/git.txt`.
+I inspected the complete branch graph with `git log --oneline --graph --all`, listed branches with `git branch -vv`, checked the configured `origin`, and tried `git push -u origin main`. I also checked remote branch references and GitHub's repository contents; the remote was still empty after the authentication failure. The captured implementation history is in `evidence/git.txt`.
 
 ## Containerization implementation
 
@@ -508,14 +518,14 @@ I reran `node --test`, checked Compose health and systemd state, inspected Kuber
 3. **The rootless local image was not visible to rootful Kind's image loader.** The `kind load docker-image` command could not find the image in the rootful store. I exported the image with `docker save` and imported it directly into the Kind node's containerd namespace with `ctr`, then verified that Kubernetes started the pods.
 4. **A systemd environment value contained spaces.** The initial generated unit split the cooperative name into invalid assignments. I quoted the complete `Environment` assignment, regenerated the unit, restarted it, and verified the expected service state and loopback listener.
 5. **The Docker CLI uses a Podman-compatible engine here.** I used Compose, then inspected the live container's user, capabilities, filesystem mode, address, limits, and health to validate runtime behavior rather than assuming Docker Engine semantics.
-6. **Evidence and publication limitations remain.** I included the supplied terminal screenshot and PTY transcript, plus a screenshot of the supplied GitHub profile page. The profile page is not a HarvestLink project repository, no remote is configured, and the Docker link is account settings rather than an image repository. I have stated those gaps instead of presenting the profile as a project URL or inventing a published image.
+6. **Evidence and publication limitations remain.** I included the supplied terminal screenshot and PTY transcript, plus screenshots of the GitHub profile and public HarvestLink repository. I configured `origin`, but the attempted push failed with an invalid-credential error and the public repository remained empty when verified. The Docker link is account settings rather than an image repository. I have reported these limits rather than claiming the code was published.
 
 ## Reflection and lessons learned
 
 I learned to distinguish manifest validation from a working cluster deployment, and rootless from rootful container image stores. Local network ranges and explicit host-loopback binding made the demo reproducible while avoiding changes to the WSL-managed host address. Runtime inspection was important because Compose configuration alone did not prove the actual capabilities, identity, or health state.
 
-For production, I would add authenticated access, TLS termination, a persistent data source, signed/pinned image digests, multi-node scheduling, NetworkPolicy enforcement, observability/alerts, and a CI pipeline. The current service intentionally returns fixed synthetic data and is a deployment exercise, not a production farm-management system. Before submission I must publish the repository to an assessor-accessible remote.
+For production, I would add authenticated access, TLS termination, a persistent data source, signed/pinned image digests, multi-node scheduling, NetworkPolicy enforcement, observability/alerts, and a CI pipeline. The current service intentionally returns fixed synthetic data and is a deployment exercise, not a production farm-management system. Before submission I must authenticate Git in this environment and push the project commits to the public repository.
 
 ## Conclusion
 
-I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. After recording evidence, I stopped the temporary systemd service, Compose container, and Kind cluster so the shared host would not be left running demo workloads; the source and reproducible deployment files remain. The academic submission is **not ready to upload** until I provide an assessor-accessible HarvestLink repository URL.
+I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. After recording evidence, I stopped the temporary systemd service, Compose container, and Kind cluster so the shared host would not be left running demo workloads; the source and reproducible deployment files remain. The public project URL is included, but the academic submission is **not ready to upload** until the project commits are present in that repository.
