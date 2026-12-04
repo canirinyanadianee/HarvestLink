@@ -1,0 +1,40 @@
+$ kubectl get nodes -o wide
+NAME                        STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                              CONTAINER-RUNTIME
+harvestlink-control-plane   Ready    control-plane   6m33s   v1.37.0   10.90.0.2     <none>        Debian GNU/Linux 13 (trixie)   6.18.58.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+$ kubectl get deployment,pods,service -o wide
+NAME                          READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES              SELECTOR
+deployment.apps/harvestlink   2/2     2            2           2m17s   api          harvestlink:local   app.kubernetes.io/name=harvestlink
+
+NAME                              READY   STATUS    RESTARTS   AGE     IP           NODE                        NOMINATED NODE   READINESS GATES
+pod/harvestlink-d7b94d8b7-blzlz   1/1     Running   0          2m17s   10.244.0.6   harvestlink-control-plane   <none>           <none>
+pod/harvestlink-d7b94d8b7-tpnkd   1/1     Running   0          2m17s   10.244.0.5   harvestlink-control-plane   <none>           <none>
+
+NAME                  TYPE       CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/harvestlink   NodePort   10.96.28.22   <none>        80:30080/TCP   2m17s   app.kubernetes.io/name=harvestlink
+
+$ kubectl scale deployment/harvestlink --replicas=3
+deployment.apps/harvestlink scaled
+Waiting for deployment "harvestlink" rollout to finish: 2 of 3 updated replicas are available...
+deployment "harvestlink" successfully rolled out
+NAME                          READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES              SELECTOR
+deployment.apps/harvestlink   3/3     3            3           2m24s   api          harvestlink:local   app.kubernetes.io/name=harvestlink
+
+NAME                              READY   STATUS    RESTARTS   AGE     IP           NODE                        NOMINATED NODE   READINESS GATES
+pod/harvestlink-d7b94d8b7-blzlz   1/1     Running   0          2m24s   10.244.0.6   harvestlink-control-plane   <none>           <none>
+pod/harvestlink-d7b94d8b7-hlp5t   1/1     Running   0          7s      10.244.0.7   harvestlink-control-plane   <none>           <none>
+pod/harvestlink-d7b94d8b7-tpnkd   1/1     Running   0          2m24s   10.244.0.5   harvestlink-control-plane   <none>           <none>
+
+$ kubectl scale deployment/harvestlink --replicas=2
+deployment.apps/harvestlink scaled
+deployment "harvestlink" successfully rolled out
+NAME                          READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES              SELECTOR
+deployment.apps/harvestlink   2/2     2            2           2m24s   api          harvestlink:local   app.kubernetes.io/name=harvestlink
+
+NAME                              READY   STATUS        RESTARTS   AGE     IP           NODE                        NOMINATED NODE   READINESS GATES
+pod/harvestlink-d7b94d8b7-blzlz   1/1     Running       0          2m24s   10.244.0.6   harvestlink-control-plane   <none>           <none>
+pod/harvestlink-d7b94d8b7-hlp5t   1/1     Terminating   0          7s      10.244.0.7   harvestlink-control-plane   <none>           <none>
+pod/harvestlink-d7b94d8b7-tpnkd   1/1     Running       0          2m24s   10.244.0.5   harvestlink-control-plane   <none>           <none>
+
+NAME                  TYPE       CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/harvestlink   NodePort   10.96.28.22   <none>        80:30080/TCP   2m24s   app.kubernetes.io/name=harvestlink

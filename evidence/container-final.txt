@@ -1,0 +1,15 @@
+$ docker inspect final security and health
+hostname=harvestlink user=10001:10001 ip=10.77.0.10 read_only=true memory=134217728 nano_cpus=500000000 cap_drop=["CHOWN","DAC_OVERRIDE","FOWNER","FSETID","KILL","NET_BIND_SERVICE","SETFCAP","SETGID","SETPCAP","SETUID","SYS_CHROOT"] health=healthy
+CapEff:	0000000000000000 CapBnd:	0000000000000000
+
+$ account and file permissions
+fieldrelay:x:10001:10001::/nonexistent:/usr/sbin/nologin
+fieldrelay:x:10001:
+fieldrelay:fieldrelay 550 /app/src
+fieldrelay:fieldrelay 440 /app/src/server.js
+
+$ API smoke tests
+Running smoke tests against http://127.0.0.1:8080
+{"status":"healthy","service":"HarvestLink"}
+{"status":"ready"}
+{"cooperative":"Northbank Urban Growers","availableCapacityKg":800,"unit":"kg","dataClass":"synthetic-demo"}

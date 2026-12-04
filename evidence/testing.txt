@@ -1,0 +1,39 @@
+$ ./scripts/network-check.sh
+Identity: canirinyana@Diane
+
+Addresses:
+lo               UNKNOWN        127.0.0.1/8 10.255.255.254/32 ::1/128 
+eth0             UP             172.24.165.249/20 fe80::215:5dff:fe23:ed9d/64 
+docker0          DOWN           172.17.0.1/16 
+podman2          UP             10.90.0.1/24 fe80::e0de:2ff:fe11:8d98/64 
+veth0@if2        UP             fe80::6476:d7ff:fe58:7eb8/64 
+
+Routes:
+default via 172.24.160.1 dev eth0 proto kernel onlink 
+10.90.0.0/24 dev podman2 proto kernel scope link src 10.90.0.1 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 
+172.24.160.0/20 dev eth0 proto kernel scope link src 172.24.165.249 
+
+DNS resolution:
+::1             localhost
+
+Listening application port:
+LISTEN 0      4096                            127.0.0.1:8082       0.0.0.0:*   
+LISTEN 0      4096                            127.0.0.1:8080       0.0.0.0:*   
+LISTEN 0      511                             127.0.0.1:18081      0.0.0.0:*   
+
+$ REQUESTS=20 BASE_URL=http://127.0.0.1:8082 ./scripts/perf-smoke.sh
+requests=20 min_ms=0.766 mean_ms=1.015 max_ms=1.427
+
+$ Node tests
+✔ health and readiness endpoints report success (56.570776ms)
+✔ summary exposes only synthetic aggregate capacity (7.668532ms)
+✔ unsupported methods and paths are explicit (5.250943ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.545551

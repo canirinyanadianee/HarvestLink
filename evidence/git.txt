@@ -1,0 +1,32 @@
+$ git log --oneline --graph --all
+*   9df978e Merge Kubernetes deployment feature
+|\  
+| * 225eb14 feat: add hardened Kubernetes deployment
+|/  
+* 9a3561d feat: add HarvestLink API and local runtime
+
+$ git branch -vv
+  feature/kubernetes-orchestration 225eb14 feat: add hardened Kubernetes deployment
+* main                             9df978e Merge Kubernetes deployment feature
+
+$ git remote -v
+
+$ git ls-files
+.dockerignore
+Dockerfile
+README.md
+compose.yaml
+deploy/kind/cluster.yaml
+deploy/kubernetes/configmap.yaml
+deploy/kubernetes/deployment.yaml
+deploy/kubernetes/kustomization.yaml
+deploy/kubernetes/service.yaml
+docs/design.md
+scripts/deploy-kubernetes.sh
+scripts/install-user-service.sh
+scripts/network-check.sh
+scripts/perf-smoke.sh
+scripts/remove-user-service.sh
+scripts/smoke-test.sh
+src/server.js
+test/server.test.js
