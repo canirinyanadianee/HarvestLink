@@ -126,6 +126,39 @@ function addCodeBlock(lines) {
   }
 }
 
+function addImage(caption, source) {
+  const imagePath = path.resolve(__dirname, source);
+  if (!fs.existsSync(imagePath)) {
+    throw new Error(`Report image not found: ${imagePath}`);
+  }
+
+  const image = doc.openImage(imagePath);
+  const scale = Math.min(contentWidth / image.width, 460 / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  const cleanCaption = cleanInline(caption);
+
+  doc.font('Helvetica').fontSize(8).fillColor('#52606d');
+  const captionHeight = doc.heightOfString(cleanCaption, {
+    width: contentWidth,
+    lineGap: 1,
+  });
+  ensureSpace(height + captionHeight + 14);
+
+  const imageY = doc.y;
+  doc.image(imagePath, 52 + (contentWidth - width) / 2, imageY, {
+    width,
+    height,
+  });
+  doc.y = imageY + height + 5;
+  doc.text(cleanCaption, 52, doc.y, {
+    width: contentWidth,
+    align: 'center',
+    lineGap: 1,
+  });
+  doc.moveDown(0.35);
+}
+
 function parseTableRow(line) {
   return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|')
     .map((cell) => cleanInline(cell.trim()));
@@ -203,6 +236,14 @@ for (const line of lines) {
     doc.moveDown(0.4);
     doc.moveTo(52, doc.y).lineTo(543, doc.y).strokeColor('#aab7c0').stroke();
     doc.moveDown(0.4);
+    continue;
+  }
+
+  const image = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+  if (image) {
+    flushParagraph();
+    flushTable();
+    addImage(image[1], image[2]);
     continue;
   }
 

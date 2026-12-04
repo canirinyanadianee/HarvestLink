@@ -2,4 +2,4 @@
 > build
 > node render-report.js
 
-Created /home/canirinyana/harvestlink-devops/report/26RP01810_CAT1.pdf (30655 bytes)
+Created /home/canirinyana/harvestlink-devops/report/26RP01810_CAT1.pdf (139219 bytes)
