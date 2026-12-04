@@ -1,0 +1,503 @@
+# HarvestLink DevOps Project Report
+
+## Student information
+
+- **Student name:** Canirinyana Diane (from the local Git identity; please confirm before submission)
+- **Registration number:** NOT PROVIDED - replace before submission
+- **Examination title:** NOT PROVIDED - replace before submission
+- **Submission date:** 04 December 2026
+- **Git repository URL:** No remote is configured. The local repository is `/home/canirinyana/harvestlink-devops` and is not assessor-accessible.
+
+> **Submission check:** I have not invented a registration number, examination title, or public repository URL. I must fill these in and publish the repository before submitting this report.
+
+## Executive summary
+
+I designed, implemented, and tested **HarvestLink**, a fictional internal service for a small urban-farming cooperative. It publishes only a synthetic daily produce-capacity aggregate, with separate health and readiness endpoints. I selected a dependency-free Node.js HTTP service, a hardened Docker Compose deployment, and Kubernetes manifests for a two-replica workload.
+
+I verified the work in this WSL2 Ubuntu environment. I configured an unprivileged Linux service identity inside the image, managed a temporary host user-level systemd unit, assigned a stable Compose bridge address, and deployed to a real one-node Kind cluster. Three automated tests passed; the container and both Kubernetes replicas became healthy; the Kubernetes API returned HTTP 200; and scaling from two to three replicas and back succeeded. A 20-request smoke measurement observed a 1.015 ms mean response time in this local run; this is an observation, not a capacity benchmark.
+
+I have included command outputs and configuration excerpts in the report and saved fuller text captures in `evidence/`. I could not capture desktop screenshots in this CLI session because no screenshot/browser capture tool was connected. I have not fabricated screenshots. I still need to insert genuine screenshots, fill in student details, and publish an assessor-accessible Git remote before final submission.
+
+## Scenario description
+
+Northbank Urban Growers is a fictional cooperative of 18 neighbourhood farms. Coordinators currently combine daily harvest capacity using chat messages and spreadsheets. That manual process delays pickup planning and makes it difficult to spot available capacity across farms. HarvestLink is a small internal API that publishes one synthetic, non-identifying cooperative-level capacity figure. It does not collect farm-worker identities, credentials, or personal data.
+
+The service is intentionally read-only and stateless. Its objectives are to provide a repeatable deployment, expose health/readiness checks, keep the application process non-root, centralize non-secret runtime settings, and demonstrate replica scaling and service availability.
+
+## Project planning and design
+
+### Requirements and acceptance criteria
+
+| Requirement | Design decision | Acceptance evidence |
+| --- | --- | --- |
+| Linux users, groups, files, permissions, service | Create `fieldrelay` UID/GID 10001 in the application image; use a user systemd unit for the host service exercise | `id`, `getent`, `stat`, and `systemctl` output |
+| Network and addressing | Keep the WSL host network managed; use explicit local bridge and cluster ranges; bind host access to loopback | `ip`, `ss`, Docker network, and HTTP output |
+| Git practices | Local `main`, feature branch, no-fast-forward merge, implementation commit history | `git log --oneline --graph --all` |
+| Container deployment | Dockerfile plus Compose hardening and health check | Image, container identity, health, and API responses |
+| Kubernetes | ConfigMap, two-replica Deployment, probes, resource bounds, NodePort | Rollout, pod/service status, HTTP response, scale cycle |
+| Validation | Built-in Node test runner, endpoint smoke tests, 20-request timing sample | Three passing tests and recorded command outputs |
+
+### Infrastructure requirements
+
+- Linux host with systemd user services, `iproute2`, `curl`, Git, Node.js 24, and Docker-compatible CLI/runtime.
+- Kind and `kubectl` for the local Kubernetes demonstration.
+- Local image storage for both the Compose runtime and Kind node.
+- No database, credentials, external service, or personal data is required for this synthetic prototype.
+
+### Architecture diagram
+
+```text
+Cooperative coordinator
+        |
+        | HTTP, host loopback only
+        v
+Compose 127.0.0.1:8080
+        |
+        | bridge 10.77.0.0/24
+        v
+HarvestLink container 10.77.0.10
+hostname harvestlink; UID/GID 10001
+
+Host 127.0.0.1:8082
+        |
+        v
+Kind node 10.90.0.2:30080
+        |
+        v
+Service 10.96.28.22:80
+        |
+        +----> Pod 10.244.0.5:8080
+        +----> Pod 10.244.0.6:8080
+```
+
+### Network plan
+
+| Segment or listener | Address | Purpose |
+| --- | --- | --- |
+| WSL host `eth0` | DHCP `172.24.165.249/20` during my run | Environment-managed host connectivity; I did not change it |
+| Compose bridge `harvestlink-net` | `10.77.0.0/24`, gateway `10.77.0.1` | Isolated local application network |
+| Compose application | `10.77.0.10`, hostname `harvestlink` | Stable demo container endpoint |
+| Kind Podman bridge | `10.90.0.0/24`, gateway `10.90.0.1` | Local single-node cluster transport |
+| Kubernetes pods | `10.244.0.0/16` | Cluster-internal workload addresses |
+| Kubernetes Services | `10.96.0.0/12` | Stable in-cluster service addresses |
+| Kubernetes application | NodePort `30080`, mapped to `127.0.0.1:8082` | Loopback-only test access |
+| User-level systemd demo | `127.0.0.1:18081` | Local service-management check |
+
+I kept the host address and hostname unchanged because WSL manages the host interface. Host-accessible application ports are bound to loopback. The Kind network uses a dedicated DNS-disabled Podman bridge because the default rootful network's DNS address conflicted with an existing resolver in this environment.
+
+### Technology selection and justification
+
+- **Node.js 24 built-in HTTP module:** small, dependency-free read-only API with a built-in test runner.
+- **Git:** local commit history and an explicit feature branch/merge make the implementation traceable. I did not publish the repository because no remote URL was supplied.
+- **Dockerfile and Compose:** repeatable image creation, stable bridge address, localhost-only port publishing, a read-only root filesystem, a non-root identity, dropped capabilities, and resource limits.
+- **Kubernetes and Kustomize:** declarative ConfigMap, Deployment, Service, health probes, replica scaling, and explicit CPU/memory constraints.
+- **Kind:** a disposable local Kubernetes cluster to verify actual API objects and pod behavior without claiming a production cloud deployment.
+
+## Linux administration implementation
+
+### Objective
+
+I applied least privilege to the service process and demonstrated user/group, file ownership, permissions, and service management without creating persistent system accounts on the WSL host.
+
+### Activities performed
+
+I created the `fieldrelay` system account and group with UID/GID 10001 while building the image. I assigned `/app/src` and the server file to that account, set directory mode `0550` and file mode `0440`, and ran the service as `10001:10001`. On the host, I installed a temporary user-level systemd unit with a localhost-only listener, `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome=read-only`, and `PrivateTmp`. I restarted and inspected it, then planned to remove the temporary unit after evidence capture.
+
+The relevant Dockerfile commands were:
+
+```dockerfile
+RUN groupadd --system --gid 10001 fieldrelay \
+    && useradd --system --uid 10001 --gid fieldrelay \
+       --home-dir /nonexistent --shell /usr/sbin/nologin fieldrelay \
+    && install -d --owner=10001 --group=10001 --mode=0550 /app/src
+
+COPY --chown=10001:10001 src/server.js ./src/server.js
+RUN chmod 0440 /app/src/server.js
+USER 10001:10001
+```
+
+### Evidence
+
+**Evidence L1 - host identity and systemd service output**
+
+```text
+$ whoami; hostname
+canirinyana
+Diane
+
+$ systemctl --user status harvestlink.service
+Loaded: loaded (.../systemd/user/harvestlink.service; enabled)
+Active: active (running)
+HarvestLink listening on 127.0.0.1:18081
+
+$ ss -ltn | grep :18081
+LISTEN ... 127.0.0.1:18081
+
+$ curl -i http://127.0.0.1:18081/healthz
+HTTP/1.1 200 OK
+{"status":"healthy","service":"HarvestLink"}
+```
+
+**Evidence L2 - account, group, file ownership, and permissions**
+
+```text
+$ docker exec harvestlink id
+uid=10001(fieldrelay) gid=10001(fieldrelay) groups=10001(fieldrelay)
+
+$ docker exec harvestlink getent passwd fieldrelay
+fieldrelay:x:10001:10001::/nonexistent:/usr/sbin/nologin
+
+$ docker exec harvestlink getent group fieldrelay
+fieldrelay:x:10001:
+
+$ docker exec harvestlink stat -c '%U:%G %a %n' /app/src /app/src/server.js
+fieldrelay:fieldrelay 550 /app/src
+fieldrelay:fieldrelay 440 /app/src/server.js
+```
+
+The systemd unit is created by `scripts/install-user-service.sh`; its security-related settings are:
+
+```ini
+Environment=PORT=18081
+Environment=HOST=127.0.0.1
+Environment="COOPERATIVE_NAME=Northbank Urban Growers"
+ExecStart=<resolved node binary> <project path>/src/server.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+```
+
+### Results obtained
+
+The service account had no login shell or home directory. Application files were owned by the service identity and not writable by it. The user-level systemd service reached `active (running)` and returned HTTP 200 from its health endpoint. I did not alter host users, groups, system-wide service configuration, firewall rules, or static host addressing.
+
+### Verification performed
+
+I verified the host identity was visible as `canirinyana@Diane`, checked the service state and bound address with `systemctl` and `ss`, queried the endpoint with `curl`, and checked the image account/group and permissions with `id`, `getent`, and `stat`. Full command captures are in `evidence/linux-and-service.txt`.
+
+## Networking implementation
+
+### Objective
+
+I planned non-overlapping local address ranges, preserved the WSL-managed host configuration, configured stable container addressing, and proved connectivity and listening ports.
+
+### Activities performed
+
+I inspected host interfaces and routes, configured the Compose bridge as `10.77.0.0/24` with the app pinned to `10.77.0.10`, and set the container hostname to `harvestlink`. For Kubernetes I used a Kind bridge at `10.90.0.0/24`, observed pod addresses in `10.244.0.0/16`, and exposed the Service only through a loopback-bound host mapping to NodePort `30080`. I also used a loopback-only systemd listener on port 18081.
+
+### Evidence
+
+**Evidence N1 - host identity, addressing, and ports**
+
+```text
+Identity: canirinyana@Diane
+
+eth0 UP 172.24.165.249/20
+default via 172.24.160.1 dev eth0
+10.90.0.0/24 dev podman2 src 10.90.0.1
+
+LISTEN 127.0.0.1:8082
+LISTEN 127.0.0.1:8080
+LISTEN 127.0.0.1:18081
+```
+
+**Evidence N2 - deployed addresses and connectivity**
+
+```text
+Compose: subnet=10.77.0.0/24 gateway=10.77.0.1
+Container: hostname=harvestlink ip=10.77.0.10
+Kind node: 10.90.0.2
+Service: NodePort 30080, ClusterIP 10.96.28.22
+Pods: 10.244.0.5 and 10.244.0.6
+
+$ curl -fsS http://127.0.0.1:8082/api/v1/summary
+{"cooperative":"Northbank Urban Growers","availableCapacityKg":800,
+ "unit":"kg","dataClass":"synthetic-demo"}
+HTTP 200
+```
+
+The actual network commands and outputs are saved in `evidence/network.txt`; final workload and connectivity output is in `evidence/kubernetes-final.txt`.
+
+### Results obtained
+
+The Compose app used the configured stable address and hostname. The host HTTP listeners were on loopback. Kubernetes assigned the expected node, pod, and service addresses, and its localhost NodePort returned the configured synthetic summary. I avoided changing the WSL DHCP address because that interface is managed by the host environment.
+
+### Verification performed
+
+I used `ip -brief address`, `ip route`, `ss -ltn`, `docker network inspect`, `docker inspect`, `kubectl get nodes,pods,services -o wide`, and `curl`. The HTTP request completed successfully with status 200.
+
+## Version control implementation
+
+### Objective
+
+I used Git to create an auditable local project history, separate Kubernetes work on a feature branch, and merge that work into `main`.
+
+### Activities performed
+
+I initialized a dedicated repository at `/home/canirinyana/harvestlink-devops`, committed the API and local runtime, created `feature/kubernetes-orchestration`, committed the Kubernetes manifests and design, and merged the branch with a no-fast-forward merge. Each commit includes the required Copilot co-author trailer. No remote was configured or published.
+
+### Evidence
+
+**Evidence G1 - `git log --oneline --graph --all`**
+
+```text
+*   9df978e Merge Kubernetes deployment feature
+|\
+| * 225eb14 feat: add hardened Kubernetes deployment
+|/
+* 9a3561d feat: add HarvestLink API and local runtime
+```
+
+**Evidence G2 - branches and remote**
+
+```text
+feature/kubernetes-orchestration 225eb14 feat: add hardened Kubernetes deployment
+main                             9df978e Merge Kubernetes deployment feature
+
+$ git remote -v
+(no output: no remote is configured)
+```
+
+### Results obtained
+
+The local history records the implementation, feature branch, and merge. The repository has no origin URL, so it is not accessible to an assessor until I publish it and update the first-page URL.
+
+### Verification performed
+
+I inspected the complete branch graph with `git log --oneline --graph --all`, listed branches with `git branch -vv`, and checked remotes with `git remote -v`. The captured output is in `evidence/git.txt`.
+
+## Containerization implementation
+
+### Objective
+
+I built and ran a reproducible, least-privilege container image and verified its health, identity, network attachment, filesystem permissions, and API responses.
+
+### Activities performed
+
+I wrote a `node:24-slim` Dockerfile with an explicit service account, read-only application files, a health check, and no package installation. Compose builds and runs the image with a stable hostname/address, loopback-only port publishing, a read-only root filesystem, a 128 MiB memory limit, a 0.5 CPU limit, all capabilities dropped, and a no-new-privileges setting.
+
+Relevant Compose configuration:
+
+```yaml
+hostname: harvestlink
+read_only: true
+user: "10001:10001"
+mem_limit: 128m
+cpus: 0.50
+cap_drop:
+  - ALL
+security_opt:
+  - no-new-privileges:true
+ports:
+  - "127.0.0.1:8080:8080"
+networks:
+  harvestlink:
+    ipv4_address: 10.77.0.10
+```
+
+### Evidence
+
+**Evidence C1 - build/deployment, image identity, and runtime state**
+
+```text
+$ docker compose ps
+NAME         IMAGE                         STATUS
+harvestlink  harvestlink:local             Up; 127.0.0.1:8080->8080/tcp
+
+hostname=harvestlink user=10001:10001 ip=10.77.0.10
+read_only=true memory=134217728 nano_cpus=500000000 health=healthy
+CapEff: 0000000000000000
+CapBnd: 0000000000000000
+```
+
+**Evidence C2 - direct endpoint checks**
+
+```text
+$ ./scripts/smoke-test.sh
+{"status":"healthy","service":"HarvestLink"}
+{"status":"ready"}
+{"cooperative":"Northbank Urban Growers","availableCapacityKg":800,
+ "unit":"kg","dataClass":"synthetic-demo"}
+```
+
+The full Dockerfile, Compose file, and captured inspect output are included in the repository and `evidence/container-final.txt`.
+
+### Results obtained
+
+The image built successfully and the container became healthy. The service ran as UID/GID 10001, used the pinned address, had a read-only root filesystem and zero effective/bounding capabilities, and returned valid JSON responses. The Docker-compatible CLI is backed by the local Podman service in this WSL environment; I verified the actual runtime settings rather than relying only on YAML.
+
+### Verification performed
+
+I ran `docker compose config`, `docker compose up -d --build`, `docker compose ps`, `docker inspect`, `docker exec ... id`, `getent`, `stat`, and `scripts/smoke-test.sh`. I checked the health endpoint, readiness endpoint, and summary response.
+
+## Kubernetes orchestration implementation
+
+### Objective
+
+I deployed HarvestLink to a real local Kubernetes cluster with centralized configuration, health probes, resource limits, a Service, and verified replica scaling.
+
+### Activities performed
+
+I created a one-node Kind cluster, loaded the image into the node's containerd image store, applied the Kustomize resources, waited for the rollout, exposed a loopback-only mapped NodePort, scaled from two to three replicas, and restored two replicas. The Deployment disables service-account token automount, runs as UID/GID 10001, uses the RuntimeDefault seccomp profile, drops all capabilities, and mounts a read-only root filesystem.
+
+Deployment configuration excerpt:
+
+```yaml
+spec:
+  replicas: 2
+  template:
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: harvestlink:local
+          envFrom:
+            - configMapRef:
+                name: harvestlink-config
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 96Mi
+```
+
+Service configuration excerpt:
+
+```yaml
+spec:
+  type: NodePort
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080
+```
+
+### Evidence
+
+**Evidence K1 - rollout and service**
+
+```text
+deployment "harvestlink" successfully rolled out
+NAME        READY   UP-TO-DATE   AVAILABLE
+harvestlink 2/2     2            2
+
+NAME        TYPE      CLUSTER-IP    PORT(S)
+harvestlink NodePort  10.96.28.22   80:30080/TCP
+
+NAME                              READY   STATUS   RESTARTS   IP
+harvestlink-d7b94d8b7-blzlz       1/1     Running  0          10.244.0.6
+harvestlink-d7b94d8b7-tpnkd       1/1     Running  0          10.244.0.5
+```
+
+**Evidence K2 - scaling**
+
+```text
+$ kubectl scale deployment/harvestlink --replicas=3
+deployment.apps/harvestlink scaled
+deployment "harvestlink" successfully rolled out
+harvestlink 3/3 3 3
+
+$ kubectl scale deployment/harvestlink --replicas=2
+deployment.apps/harvestlink scaled
+deployment "harvestlink" successfully rolled out
+harvestlink 2/2 2 2
+```
+
+**Evidence K3 - live Service response**
+
+```text
+$ curl -fsS -w '\nHTTP %{http_code}; total=%{time_total}s\n' \
+    http://127.0.0.1:8082/api/v1/summary
+{"cooperative":"Northbank Urban Growers","availableCapacityKg":800,
+ "unit":"kg","dataClass":"synthetic-demo"}
+HTTP 200
+```
+
+### Results obtained
+
+The Kind control plane reached Ready, the Deployment rollout succeeded, both pods were Running with zero restarts, the Service had ClusterIP `10.96.28.22` and NodePort `30080`, and scaling up and down completed successfully. The final state was two ready replicas.
+
+### Verification performed
+
+I used `kubectl cluster-info`, `kubectl get nodes,pods,services -o wide`, `kubectl rollout status`, `kubectl scale`, `kubectl wait`, and `curl`. I rendered the manifests with `kubectl kustomize`. The full rollout and scaling transcript is in `evidence/kubernetes.txt`; final state is in `evidence/kubernetes-final.txt`.
+
+## Testing and validation
+
+### Objective
+
+I validated API behavior, deployment health, Service availability, scale behavior, and a small local response-time sample without treating the sample as a production benchmark.
+
+### Activities performed
+
+I ran the built-in Node test suite, tested all successful endpoints, checked explicit 404 and 405 behavior, ran the smoke script against Compose, queried the Kubernetes NodePort, inspected health/restart state, and measured 20 sequential summary requests.
+
+### Evidence
+
+**Evidence T1 - automated tests**
+
+```text
+$ node --test
+tests 3
+pass 3
+fail 0
+```
+
+The tests cover health/readiness responses, the synthetic aggregate, and explicit handling of unsupported methods and paths.
+
+**Evidence T2 - service availability and performance observation**
+
+```text
+$ curl http://127.0.0.1:8082/api/v1/summary
+HTTP 200; total=0.000811s
+
+$ REQUESTS=20 BASE_URL=http://127.0.0.1:8082 ./scripts/perf-smoke.sh
+requests=20 min_ms=0.766 mean_ms=1.015 max_ms=1.427
+```
+
+These are local observations from one run and do not establish throughput or production latency.
+
+### Results obtained
+
+All three tests passed. Compose and Kubernetes health checks succeeded. The Kubernetes endpoint returned HTTP 200 with the expected JSON shape, both final pods were Ready, and no pod restarts were observed. The short response-time sample completed successfully.
+
+### Verification performed
+
+I reran `node --test`, checked Compose health and systemd state, inspected Kubernetes deployment/pod/service status, and sent HTTP requests through both local access paths. Test, network, container, and cluster output captures are saved under `evidence/`.
+
+## Challenges encountered and solutions applied
+
+1. **No Kubernetes context was configured initially.** `kubectl` could not connect to `localhost:8080`. I installed the Kind CLI in `/tmp` and created a real local cluster rather than presenting rendered YAML as a deployment.
+2. **Rootless Kind could not use required cgroup controllers in WSL.** I tried the rootful Podman provider. Its default network then failed because the Podman DNS address conflicted with a resolver. I created a dedicated DNS-disabled bridge at `10.90.0.0/24`; Kind reached Ready on that network.
+3. **The rootless local image was not visible to rootful Kind's image loader.** The `kind load docker-image` command could not find the image in the rootful store. I exported the image with `docker save` and imported it directly into the Kind node's containerd namespace with `ctr`, then verified that Kubernetes started the pods.
+4. **A systemd environment value contained spaces.** The initial generated unit split the cooperative name into invalid assignments. I quoted the complete `Environment` assignment, regenerated the unit, restarted it, and verified the expected service state and loopback listener.
+5. **The Docker CLI uses a Podman-compatible engine here.** I used Compose, then inspected the live container's user, capabilities, filesystem mode, address, limits, and health to validate runtime behavior rather than assuming Docker Engine semantics.
+6. **Evidence limitations remain.** This session had no connected desktop screenshot tool, and no public Git remote or student registration/exam details were provided. I have stated those gaps clearly instead of inventing evidence or metadata.
+
+## Reflection and lessons learned
+
+I learned to distinguish manifest validation from a working cluster deployment, and rootless from rootful container image stores. Local network ranges and explicit host-loopback binding made the demo reproducible while avoiding changes to the WSL-managed host address. Runtime inspection was important because Compose configuration alone did not prove the actual capabilities, identity, or health state.
+
+For production, I would add authenticated access, TLS termination, a persistent data source, signed/pinned image digests, multi-node scheduling, NetworkPolicy enforcement, observability/alerts, and a CI pipeline. The current service intentionally returns fixed synthetic data and is a deployment exercise, not a production farm-management system. Before submission I must add genuine screenshots, complete the student metadata, and publish the repository to an assessor-accessible remote.
+
+## Conclusion
+
+I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. The project is technically complete as a local demonstrator; the academic submission is **not ready to upload** until the missing registration number, examination title, public repository URL, and genuine screenshots are supplied.

@@ -1,0 +1,18 @@
+$ kubectl get nodes,deployment,pods,services -o wide
+NAME                             STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                              CONTAINER-RUNTIME
+node/harvestlink-control-plane   Ready    control-plane   19m   v1.37.0   10.90.0.2     <none>        Debian GNU/Linux 13 (trixie)   6.18.58.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+NAME                          READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES              SELECTOR
+deployment.apps/harvestlink   2/2     2            2           15m   api          harvestlink:local   app.kubernetes.io/name=harvestlink
+
+NAME                              READY   STATUS    RESTARTS   AGE   IP           NODE                        NOMINATED NODE   READINESS GATES
+pod/harvestlink-d7b94d8b7-blzlz   1/1     Running   0          15m   10.244.0.6   harvestlink-control-plane   <none>           <none>
+pod/harvestlink-d7b94d8b7-tpnkd   1/1     Running   0          15m   10.244.0.5   harvestlink-control-plane   <none>           <none>
+
+NAME                  TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/harvestlink   NodePort    10.96.28.22   <none>        80:30080/TCP   15m   app.kubernetes.io/name=harvestlink
+service/kubernetes    ClusterIP   10.96.0.1     <none>        443/TCP        19m   <none>
+
+$ curl -fsS -w status/time http://127.0.0.1:8082/api/v1/summary
+{"cooperative":"Northbank Urban Growers","availableCapacityKg":800,"unit":"kg","dataClass":"synthetic-demo"}
+HTTP 200; total=0.000902s

@@ -1,0 +1,39 @@
+$ whoami; hostname; id
+canirinyana@Diane
+uid=1000(canirinyana) gid=1000(canirinyana) groups=1000(canirinyana),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),1001(docker)
+
+$ uname -a
+Linux Diane 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 GNU/Linux
+
+$ systemctl --user status harvestlink.service
+● harvestlink.service - HarvestLink demo API
+     Loaded: loaded (/home/canirinyana/.config/systemd/user/harvestlink.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-04 16:02:53 SAST; 4min 43s ago
+ Invocation: 2fc60003463e44128e90f6804303b368
+   Main PID: 27772 (MainThread)
+      Tasks: 7 (limit: 9356)
+     Memory: 18.1M (peak: 19.8M)
+        CPU: 72ms
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/harvestlink.service
+             └─27772 /home/canirinyana/.nvm/versions/node/v24.22.2/bin/node /home/canirinyana/harvestlink-devops/src/server.js
+
+Dec 04 16:02:53 Diane systemd[772]: Started harvestlink.service - HarvestLink demo API.
+Dec 04 16:02:53 Diane node[27772]: HarvestLink listening on 127.0.0.1:18081
+
+$ ss -ltn | grep :18081
+LISTEN 0      511                             127.0.0.1:18081      0.0.0.0:*   
+
+$ curl -i http://127.0.0.1:18081/healthz
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100     44   0     44   0      0   7112      0                              0100     44   0     44   0      0   7055      0                              0100     44   0     44   0      0   6932      0                              0
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+cache-control: no-store
+x-content-type-options: nosniff
+Date: Fri, 04 Dec 2026 14:07:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"healthy","service":"HarvestLink"}
