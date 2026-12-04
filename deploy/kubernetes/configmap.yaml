@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: harvestlink-config
+  labels:
+    app.kubernetes.io/name: harvestlink
+data:
+  SERVICE_NAME: HarvestLink
+  COOPERATIVE_NAME: Northbank Urban Growers
+  DAILY_CAPACITY_KG: "800"
