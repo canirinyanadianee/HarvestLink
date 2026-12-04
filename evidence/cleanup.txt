@@ -1,0 +1,27 @@
+$ remove temporary user systemd unit
+Removed '/home/canirinyana/.config/systemd/user/default.target.wants/harvestlink.service'.
+Removed the temporary HarvestLink user service.
+
+$ stop local Compose deployment
+ Container harvestlink Stopping 
+ Container harvestlink Stopped 
+ Container harvestlink Removing 
+ Container harvestlink Removed 
+ Network harvestlink-net Removing 
+ Network harvestlink-net Removed 
+
+$ delete the temporary Kind cluster
+using podman due to KIND_EXPERIMENTAL_PROVIDER
+enabling experimental podman provider
+Deleting cluster "harvestlink" ...
+Deleted nodes: ["harvestlink-control-plane"]
+
+$ remaining rootful Podman networks
+NETWORK ID    NAME              DRIVER
+90f5fba6a70a  harvestlink-kind  bridge
+76c7289766aa  kind              bridge
+2f259bab93aa  podman            bridge
+harvestlink-kind
+kind
+
+Temporary kubeconfig, image archive, and Kind binary removed.

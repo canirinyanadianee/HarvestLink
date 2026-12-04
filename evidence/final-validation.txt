@@ -1,0 +1,23 @@
+$ node --test
+✔ health and readiness endpoints report success (64.608697ms)
+✔ summary exposes only synthetic aggregate capacity (9.414941ms)
+✔ unsupported methods and paths are explicit (5.564642ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224.738369
+
+$ kubectl kustomize deploy/kubernetes
+render OK
+
+$ docker compose config
+config OK
+
+$ artifact size limits
+report/RegistrationNumber_CAT1.pdf 28143 bytes
+report/HarvestLink_Supporting_Files.zip 28943 bytes
+both files are below 20 MiB

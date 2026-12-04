@@ -101,7 +101,7 @@ I applied least privilege to the service process and demonstrated user/group, fi
 
 ### Activities performed
 
-I created the `fieldrelay` system account and group with UID/GID 10001 while building the image. I assigned `/app/src` and the server file to that account, set directory mode `0550` and file mode `0440`, and ran the service as `10001:10001`. On the host, I installed a temporary user-level systemd unit with a localhost-only listener, `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome=read-only`, and `PrivateTmp`. I restarted and inspected it, then planned to remove the temporary unit after evidence capture.
+I created the `fieldrelay` system account and group with UID/GID 10001 while building the image. I assigned `/app/src` and the server file to that account, set directory mode `0550` and file mode `0440`, and ran the service as `10001:10001`. On the host, I installed a temporary user-level systemd unit with a localhost-only listener, `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome=read-only`, and `PrivateTmp`. I restarted and inspected it, then removed the temporary unit after evidence capture.
 
 The relevant Dockerfile commands were:
 
@@ -500,4 +500,4 @@ For production, I would add authenticated access, TLS termination, a persistent 
 
 ## Conclusion
 
-I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. The project is technically complete as a local demonstrator; the academic submission is **not ready to upload** until the missing registration number, examination title, public repository URL, and genuine screenshots are supplied.
+I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. After recording evidence, I stopped the temporary systemd service, Compose container, and Kind cluster so the shared host would not be left running demo workloads; the source and reproducible deployment files remain. The project is technically complete as a local demonstrator; the academic submission is **not ready to upload** until the missing registration number, examination title, public repository URL, and genuine screenshots are supplied.
