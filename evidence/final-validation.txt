@@ -11,13 +11,14 @@ kustomize render OK
 
 $ PDF content verification
 registration number 26RP01810: present
+examination title DevOps Continuous Assessment Test 1 (CAT 1): present
 requested prompt canirinyana@Diane:~$: present
 required report section markers: present
 unresolved NOT PROVIDED placeholder: none
 
 The final PDF and source archive were checked against the 20 MiB limit.
-report/26RP01810_CAT1.pdf 30756 bytes
-report/26RP01810_CAT1_Supporting_Files.zip 30231 bytes
+report/26RP01810_CAT1.pdf 30655 bytes
+report/26RP01810_CAT1_Supporting_Files.zip 30145 bytes
 The source archive contains code, manifests, scripts, report source, and text evidence.
 No genuine desktop terminal screenshot is included; the PTY transcript is text evidence.
 No assessor-accessible GitHub project URL or published Docker image is available.

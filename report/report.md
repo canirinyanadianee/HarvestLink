@@ -4,7 +4,7 @@
 
 - **Student name:** CANIRINYANA Diane
 - **Registration number:** 26RP01810
-- **Examination title:** DevOps Continuous Assessment Test 1 (CAT 1; inferred from the supplied CAT1 designation - confirm the official wording)
+- **Examination title:** DevOps Continuous Assessment Test 1 (CAT 1)
 - **Submission date:** 04 December 2026
 - **GitHub profile/repositories page:** https://github.com/canirinyanadianee?tab=repositories
 - **Project repository URL:** Not published. The local repository is `/home/canirinyana/harvestlink-devops` and is not assessor-accessible.
@@ -12,7 +12,7 @@
 - **Docker account settings URL provided:** https://app.docker.com/accounts/canirinyana/settings/account-information (requires account access; not a public image URL)
 - **Docker image URL:** Not published; the local image is `harvestlink:local`. The supplied Docker URL is an account-settings page, not a public image repository.
 
-> **Submission check:** I applied registration number 26RP01810. The examination title is inferred and needs confirmation. The supplied GitHub URL is the account's repository listing, not a HarvestLink repository; no project remote is configured. The Docker URL is a private settings page, and no HarvestLink image is published. I still need a project repository URL and genuine terminal screenshots before submission.
+> **Submission check:** I applied registration number 26RP01810 and confirmed the examination title as DevOps Continuous Assessment Test 1 (CAT 1). The supplied GitHub URL is the account's repository listing, not a HarvestLink repository; no project remote is configured. The Docker URL is a private settings page, and no HarvestLink image is published. I still need a project repository URL and genuine terminal screenshots before submission.
 
 ## Executive summary
 
@@ -510,8 +510,8 @@ I reran `node --test`, checked Compose health and systemd state, inspected Kuber
 
 I learned to distinguish manifest validation from a working cluster deployment, and rootless from rootful container image stores. Local network ranges and explicit host-loopback binding made the demo reproducible while avoiding changes to the WSL-managed host address. Runtime inspection was important because Compose configuration alone did not prove the actual capabilities, identity, or health state.
 
-For production, I would add authenticated access, TLS termination, a persistent data source, signed/pinned image digests, multi-node scheduling, NetworkPolicy enforcement, observability/alerts, and a CI pipeline. The current service intentionally returns fixed synthetic data and is a deployment exercise, not a production farm-management system. Before submission I must confirm the official examination title, add genuine screenshots, and publish the repository to an assessor-accessible remote.
+For production, I would add authenticated access, TLS termination, a persistent data source, signed/pinned image digests, multi-node scheduling, NetworkPolicy enforcement, observability/alerts, and a CI pipeline. The current service intentionally returns fixed synthetic data and is a deployment exercise, not a production farm-management system. Before submission I must add genuine screenshots and publish the repository to an assessor-accessible remote.
 
 ## Conclusion
 
-I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. After recording evidence, I stopped the temporary systemd service, Compose container, and Kind cluster so the shared host would not be left running demo workloads; the source and reproducible deployment files remain. The academic submission is **not ready to upload** until I confirm the official examination title, add genuine terminal screenshots, and provide an assessor-accessible HarvestLink repository URL.
+I implemented and exercised HarvestLink end to end: source and tests, Linux service identity and systemd management, local network planning, Git branching and merge, hardened container deployment, and a live Kubernetes rollout with scaling and HTTP verification. The local tests and runtime checks passed. After recording evidence, I stopped the temporary systemd service, Compose container, and Kind cluster so the shared host would not be left running demo workloads; the source and reproducible deployment files remain. The academic submission is **not ready to upload** until I add genuine terminal screenshots and provide an assessor-accessible HarvestLink repository URL.
